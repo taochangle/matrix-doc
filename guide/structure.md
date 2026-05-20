@@ -1,34 +1,27 @@
 # 目录结构
 
-## matrix-framework (核心库)
-
 ```
-matrix-framework/
-├── composer.json
-└── src/
-    ├── Application.php     # 核心应用类，继承 Container
-    ├── Container.php       # IoC 容器
-    ├── Pipeline.php        # 洋葱模型中间件栈
-    ├── Router.php          # 路由收集与分发
-    └── Http/
-        ├── Request.php     # HTTP 请求封装
-        └── Response.php    # HTTP 响应封装
-```
-
-## matrix-app (应用脚手架)
-
-```
-matrix-app/
-├── composer.json
+my-project/
 ├── app/
-│   ├── Controllers/        # 控制器
-│   ├── Middlewares/        # 中间件
-│   └── Services/           # 业务服务层
+│   ├── Controllers/      # 控制器
+│   ├── Middlewares/      # 中间件
+│   └── Services/         # 业务服务
 ├── public/
-│   └── index.php           # 单一入口
+│   └── index.php         # 单一入口
 ├── routes/
-│   └── web.php             # 路由注册文件
-└── vendor/
-    └── matrix/
-        └── framework -> ../../../matrix-framework   # 软链接
+│   └── web.php           # 路由定义
+├── vendor/               # Composer 依赖
+└── composer.json
 ```
+
+## 入口文件
+
+`public/index.php` 是应用唯一入口，负责初始化 Application、注册中间件、加载路由并处理请求。
+
+## 路由文件
+
+`routes/web.php` 中 `$router` 变量可用，在此注册所有路由。
+
+## 控制器
+
+放在 `app/Controllers/` 下，通过 `[ClassName::class, 'method']` 注册到路由。构造函数的依赖由 IoC 容器自动解析。

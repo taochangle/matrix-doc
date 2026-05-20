@@ -7,45 +7,46 @@
 
 ## 创建项目
 
-Matrix 采用核心框架与应用脚手架分离的架构。
-
-```
-matrix-framework/     # 核心框架库
-matrix-app/           # 应用脚手架
-  ├── app/
-  │   ├── Controllers/
-  │   ├── Middlewares/
-  │   └── Services/
-  ├── public/
-  │   └── index.php   # 单一入口
-  ├── routes/
-  │   └── web.php     # 路由定义
-  └── vendor/         # 依赖（含 framework 软链接）
+```bash
+git clone https://github.com/taochangle/matrix-app.git my-project
+cd my-project
+composer install
 ```
 
 ## 启动
 
 ```bash
-# 安装依赖
-composer update -d matrix-app
+php -S 0.0.0.0:8000 -t public
+```
 
-# 启动开发服务器
-php -S 0.0.0.0:8000 -t matrix-app/public
+访问 `http://localhost:8000/` 看到欢迎页，搞定。
+
+## 项目目录
+
+```
+my-project/
+├── app/
+│   ├── Controllers/
+│   ├── Middlewares/
+│   └── Services/
+├── public/
+│   └── index.php       # 单一入口
+├── routes/
+│   └── web.php         # 路由定义
+└── vendor/             # 依赖（自动安装，无需关心）
 ```
 
 ## 你的第一个路由
 
-在 `routes/web.php` 中：
+在 `routes/web.php` 中添加：
 
 ```php
-$router->get('/', function (Matrix\Http\Request $request): Matrix\Http\Response {
-    return Matrix\Http\Response::json([
-        'message' => 'Hello Matrix!',
-    ]);
+$router->get('/hello', function (Matrix\Http\Request $request): Matrix\Http\Response {
+    return Matrix\Http\Response::json(['message' => 'Hello Matrix!']);
 });
 ```
 
-访问 `http://localhost:8000/` 即可看到 JSON 响应。
+访问 `http://localhost:8000/hello` 即可看到 JSON 响应。
 
 ## 第一个控制器
 
