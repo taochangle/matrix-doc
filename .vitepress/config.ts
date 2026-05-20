@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitepress'
 
 export default defineConfig({
+  base: '/matrix-doc/',
   title: 'Matrix Framework',
   description: 'A modern PHP micro-framework',
   lang: 'zh-CN',
