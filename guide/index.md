@@ -2,24 +2,34 @@
 
 ## 环境要求
 
-- PHP >= 8.1
-- Composer >= 2.0
+- [Docker](https://www.docker.com/)（推荐）
+- 或 PHP >= 8.1 + Composer >= 2.0
 
 ## 创建项目
 
 ```bash
 git clone https://github.com/taochangle/matrix-app.git my-project
 cd my-project
-composer install
+docker compose up -d
 ```
 
-## 启动
+没有 Docker？手动启动：
 
 ```bash
+composer install
 php -S 0.0.0.0:8000 -t public
 ```
 
 访问 `http://localhost:8000/` 看到欢迎页，搞定。
+
+## CLI 命令
+
+```bash
+./matrix serve                    # 启动开发服务器
+./matrix make:controller Hello    # 生成控制器
+./matrix make:middleware Auth     # 生成中间件
+./matrix help                     # 列出所有命令
+```
 
 ## 项目目录
 
@@ -33,7 +43,9 @@ my-project/
 │   └── index.php       # 单一入口
 ├── routes/
 │   └── web.php         # 路由定义
-└── vendor/             # 依赖（自动安装，无需关心）
+├── vendor/             # 依赖（自动安装）
+├── Dockerfile
+└── docker-compose.yml
 ```
 
 ## 你的第一个路由
