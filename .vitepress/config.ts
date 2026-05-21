@@ -5,6 +5,8 @@ export default defineConfig({
   title: 'Matrix Framework',
   description: 'A modern PHP micro-framework',
   lang: 'zh-CN',
+  srcExclude: ['**/vendor/**'],
+  ignoreDeadLinks: true,
 
   themeConfig: {
     nav: [
@@ -27,9 +29,8 @@ export default defineConfig({
       '/api/': [
         { text: '概览', link: '/api/' },
         { text: 'Application', link: '/api/application' },
-        { text: 'Container', link: '/api/container' },
-        { text: 'Router', link: '/api/router' },
-        { text: 'Pipeline', link: '/api/pipeline' },
+        { text: 'RouteCollector', link: '/api/router' },
+        { text: 'Console', link: '/api/console' },
         { text: 'Request', link: '/api/request' },
         { text: 'Response', link: '/api/response' },
       ],

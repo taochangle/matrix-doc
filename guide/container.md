@@ -1,22 +1,10 @@
-# IoC 容器
+# 依赖注入
 
-Matrix 内置一个轻量级的 IoC 容器，支持自动依赖解析。
+Matrix 使用 [PHP-DI](https://php-di.org/) 作为依赖注入容器，支持自动装配。
 
-## 绑定
+## 自动装配
 
-```php
-$app = new Matrix\Application();
-
-// 普通绑定：每次 make 创建新实例
-$app->bind(UserRepositoryInterface::class, MySQLUserRepository::class);
-
-// 单例绑定：每次 make 返回同一实例
-$app->singleton(Database::class);
-```
-
-## 自动解析
-
-容器利用 PHP Reflection API 自动递归解析构造函数依赖：
+无需配置，PHP-DI 通过反射自动解析构造函数和方法参数：
 
 ```php
 class UserController
@@ -28,27 +16,37 @@ class UserController
 }
 
 // 无需手动组装
-$controller = $app->make(UserController::class);
+$controller = $app->getContainer()->get(UserController::class);
 ```
 
-解析顺序：检查 `$instances`（已解析单例） → 检查 `$bindings`（绑定表） → `ReflectionClass` 递归解析。
+## 手动绑定
 
-## 接口绑定
+如果需要接口到实现的绑定：
 
 ```php
-$app->bind(
-    UserRepositoryInterface::class,
-    MySQLUserRepository::class
-);
+$container = $app->getContainer();
 
-// make(Interface::class) 会实例化 MySQLUserRepository
-$repo = $app->make(UserRepositoryInterface::class);
+// 接口 → 实现
+$container->set(UserRepositoryInterface::class, new MySQLUserRepository());
+
+// 工厂闭包
+$container->set(Logger::class, function () {
+    return new Logger('/var/log/app.log');
+});
 ```
 
-未绑定的接口会抛出友好异常：
+## 获取容器
 
-> 无法实例化 XxxInterface，请先通过 bind() 或 singleton() 绑定到具体实现
+```php
+$container = $app->getContainer();
 
-## 反射缓存
+// 获取实例
+$service = $container->get(UserService::class);
 
-容器内部缓存了 `ReflectionClass` 实例，重复解析同一类时无额外反射开销。
+// 调用方法（自动注入参数）
+$result = $container->call([$controller, 'method']);
+```
+
+## 更多用法
+
+参考 [PHP-DI 官方文档](https://php-di.org/doc/)。

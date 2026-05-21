@@ -1,56 +1,35 @@
 # Response
 
-`Matrix\Http\Response` 封装 HTTP 响应。
+Matrix 使用 Symfony `Response` 系列。
 
-## setStatusCode() / getStatusCode()
+## 常用响应类
 
-```php
-public function setStatusCode(int $code): self
-public function getStatusCode(): int
-```
+| 类 | 用途 |
+|---|------|
+| `Response` | 基础响应 |
+| `JsonResponse` | JSON 响应 |
+| `RedirectResponse` | 重定向 |
+| `StreamedResponse` | 流式输出 |
+| `BinaryFileResponse` | 文件下载 |
 
-设置/获取 HTTP 状态码，默认 `200`。
-
-## setHeader() / getHeaders()
-
-```php
-public function setHeader(string $key, string $value): self
-public function getHeaders(): array
-```
-
-设置/获取响应头。
-
-## setContent() / getContent()
+## JsonResponse
 
 ```php
-public function setContent(string $content): self
-public function getContent(): string
+// 200
+return new JsonResponse(['status' => 'ok']);
+
+// 自定义状态码
+return new JsonResponse(['error' => 'Not found'], 404);
 ```
 
-设置/获取响应体。
-
-## json() 静态工厂
+## 基础响应
 
 ```php
-public static function json(mixed $data, int $statusCode = 200, int $flags = JSON_UNESCAPED_UNICODE): self
+$response = new Response('<h1>Hello</h1>');
+$response->headers->set('X-Powered-By', 'Matrix');
+return $response;
 ```
 
-创建 JSON 响应的快捷方法，自动设置 `Content-Type: application/json; charset=utf-8`。
+## 参考
 
-```php
-return Response::json(['status' => 'ok']);
-return Response::json(['error' => 'Not found'], 404);
-return Response::json($data, 200, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
-```
-
-## send()
-
-```php
-public function send(): void
-```
-
-发送响应到浏览器。执行顺序：
-
-1. `http_response_code($statusCode)` 设置状态码
-2. 遍历 headers → `header()` 输出
-3. `echo $content` 输出响应体
+[Symfony Response 文档](https://symfony.com/doc/current/components/http_foundation.html#response)

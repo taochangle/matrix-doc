@@ -11,17 +11,20 @@ my-project/
 ├── routes/
 │   └── web.php           # 路由定义
 ├── vendor/               # Composer 依赖
+├── matrix                # CLI 入口脚本
+├── Dockerfile
+├── docker-compose.yml
 └── composer.json
 ```
 
 ## 入口文件
 
-`public/index.php` 是应用唯一入口，负责初始化 Application、注册中间件、加载路由并处理请求。
+`public/index.php` 使用 `Request::createFromGlobals()` 捕获请求，交由 `Application::handle()` 处理，最后 `$response->send()` 输出。
 
 ## 路由文件
 
-`routes/web.php` 中 `$router` 变量可用，在此注册所有路由。
+`routes/web.php` 中 `$router` 为 `Matrix\Routing\RouteCollector` 实例，提供 `get/post/put/delete` 方法注册路由。
 
 ## 控制器
 
-放在 `app/Controllers/` 下，通过 `[ClassName::class, 'method']` 注册到路由。构造函数的依赖由 IoC 容器自动解析。
+放在 `app/Controllers/` 下。PHP-DI 自动解析构造函数和方法参数 — `Request`、`JsonResponse` 等 Symfony 组件与你的业务服务类均可自动注入。

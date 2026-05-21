@@ -1,6 +1,6 @@
 # Application
 
-`Matrix\Application` 继承 `Container`，作为框架的入口应用类。
+`Matrix\Application` 是框架的核心粘合类。
 
 ## 构造函数
 
@@ -8,81 +8,49 @@
 public function __construct()
 ```
 
-初始化时自动注册 `Router::class` 单例。
+初始化 PHP-DI Container（自动装配模式开启）。
 
-## 静态方法
-
-### getInstance()
+## getContainer()
 
 ```php
-public static function getInstance(): self
+public function getContainer(): DI\Container
 ```
 
-获取 Application 单例。首次调用时创建实例。
-
-## 实例方法
-
-### getRouter()
+获取 PHP-DI 容器实例，用于手动绑定或解析。
 
 ```php
-public function getRouter(): Router
+$container = $app->getContainer();
+$container->set(Logger::class, new FileLogger());
 ```
 
-获取路由收集器。
-
-### addGlobalMiddleware()
+## loadRoutes()
 
 ```php
-public function addGlobalMiddleware(array $middleware): void
+public function loadRoutes(string $file): self
 ```
 
-注册全局中间件，按数组顺序执行。
-
-```php
-$app->addGlobalMiddleware([
-    new App\Middlewares\GlobalLogger(),
-]);
-```
-
-### loadRoutes()
-
-```php
-public function loadRoutes(string $file): void
-```
-
-加载路由文件，文件中 `$router` 变量为 Router 实例。
+加载路由文件。文件中 `$router` 为 `RouteCollector` 实例。
 
 ```php
 $app->loadRoutes(__DIR__ . '/../routes/web.php');
 ```
 
-### handle()
+## handle()
 
 ```php
-public function handle(Request $request): void
+public function handle(Request $request): Response
 ```
 
-处理 HTTP 请求的入口方法。流程：
+处理请求的核心方法。
 
-1. 创建 Pipeline，发送 Request
-2. 依次通过全局中间件
-3. 进入 Router 分发闭包
-4. 调用 `$response->send()` 输出
+1. 用 FastRoute `simpleDispatcher` 构建分发器
+2. 匹配路由，提取参数写入 `$request->attributes`
+3. 将 Request 注入 PHP-DI 容器
+4. 对闭包：`$container->call($handler)`
+5. 对控制器：`$container->get($class)` + `$container->call([$controller, $method])`
+6. 返回值自动包装为 Response
 
-所有未捕获异常会被转为 500 JSON 响应：`{"code":-1,"message":"..."}`。
-
-### callClosure()
-
-```php
-public function callClosure(Closure $closure, Request $request): Response
-```
-
-调用闭包，自动解析闭包参数（Request 注入 + 容器解析）。
-
-### callMethod()
-
-```php
-public function callMethod(object $instance, string $method, Request $request): Response
-```
-
-调用对象方法，自动解析方法参数。
+返回值：
+- `Dispatcher::FOUND` → 控制器/闭包返回的 Response
+- `Dispatcher::NOT_FOUND` → 404
+- `Dispatcher::METHOD_NOT_ALLOWED` → 405

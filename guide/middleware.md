@@ -1,23 +1,15 @@
 # 中间件
 
-## 洋葱模型
-
-Matrix 的中间件采用洋葱模型（Pipeline），请求从外层逐层进入，响应从内层逐层返回。
-
-```
-Request → [Middleware 1] → [Middleware 2] → [Core Handler] → Response
-```
+中间件是一个可调用对象，接收 `Request` 和 `$next` 闭包，返回 `Response`。
 
 ## 编写中间件
-
-中间件是一个可调用对象（推荐 `__invoke` 类），接收 `Request` 和 `$next` 闭包，返回 `Response`：
 
 ```php
 namespace App\Middlewares;
 
 use Closure;
-use Matrix\Http\Request;
-use Matrix\Http\Response;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 class GlobalLogger
 {
@@ -25,30 +17,28 @@ class GlobalLogger
     {
         $start = microtime(true);
 
-        // 请求前
-        error_log(sprintf('[Matrix] --> %s %s', $request->getMethod(), $request->getPath()));
+        error_log(sprintf('[Matrix] --> %s %s', $request->getMethod(), $request->getPathInfo()));
 
-        // 调用下一层
+        /** @var Response $response */
         $response = $next($request);
 
-        // 响应后
         $elapsed = round((microtime(true) - $start) * 1000, 2);
-        $response->setHeader('X-Request-Time', sprintf('%sms', $elapsed));
+        $response->headers->set('X-Request-Time', sprintf('%sms', $elapsed));
+        $response->headers->set('X-Powered-By', 'Matrix Framework');
 
         return $response;
     }
 }
 ```
 
-## 注册全局中间件
+## 生成中间件
 
-在 `public/index.php` 中注册，所有请求都会经过：
-
-```php
-$app->addGlobalMiddleware([
-    new App\Middlewares\GlobalLogger(),
-    new App\Middlewares\CorsMiddleware(),
-]);
+```bash
+./matrix make:middleware Cors
 ```
 
-中间件按数组顺序执行，先注册的在最外层。
+这会创建 `app/Middlewares/Cors.php`，包含 `__invoke(Request, Closure): Response` 骨架。
+
+## 使用场景
+
+目前中间件需手动在控制器或路由闭包中调用。后续版本将提供 Pipeline 中间件栈支持。

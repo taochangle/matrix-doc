@@ -1,98 +1,25 @@
 # Request
 
-`Matrix\Http\Request` 封装当前 HTTP 请求。
+Matrix 使用 Symfony `Request` 类。参考 [Symfony HttpFoundation 文档](https://symfony.com/doc/current/components/http_foundation.html)。
 
-## getMethod()
+## 创建
 
-```php
-public function getMethod(): string
-```
-
-返回请求方法（`GET` / `POST` / `PUT` / `DELETE` 等），取自 `$_SERVER['REQUEST_METHOD']`。
-
-## getPath()
+在 `index.php` 中：
 
 ```php
-public function getPath(): string
+$request = Request::createFromGlobals();
 ```
 
-返回请求路径（不含 query string），如 `/api/user`。
-
-## get()
+## 常用方法
 
 ```php
-public function get(string $key, mixed $default = null): mixed
+$method   = $request->getMethod();           // GET / POST
+$path     = $request->getPathInfo();         // /api/user
+$query    = $request->query->get('page');    // ?page=1
+$post     = $request->request->get('name');  // POST body
+$body     = $request->getContent();          // raw body
+$id       = $request->attributes->get('id'); // 路由参数
+$header   = $request->headers->get('X-Key'); // 请求头
+$ip       = $request->getClientIp();         // 客户端 IP
+$isJson   = $request->isJson();              // 是否 JSON 请求
 ```
-
-获取 Query 参数 `$_GET` 中的值。
-
-```php
-$page = $request->get('page', 1);
-```
-
-## post()
-
-```php
-public function post(string $key, mixed $default = null): mixed
-```
-
-获取 POST 参数 `$_POST` 中的值。
-
-## all()
-
-```php
-public function all(): array
-```
-
-返回所有 `$_GET` 参数。
-
-## getBody()
-
-```php
-public function getBody(): string
-```
-
-返回原始请求体（`php://input`）。
-
-## json()
-
-```php
-public function json(string $key = null, mixed $default = null): mixed
-```
-
-解析 JSON 请求体（当 `Content-Type: application/json` 时）。只解析一次，结果缓存。
-
-```php
-$data = $request->json();           // 整个数组
-$name = $request->json('name');     // 指定 key
-$age  = $request->json('age', 18);  // 带默认值
-```
-
-## route()
-
-```php
-public function route(string $key, mixed $default = null): mixed
-```
-
-获取单个路由参数。
-
-```php
-// 路由: /api/user/{id}
-$id = $request->route('id');  // '42'
-```
-
-## routeParams()
-
-```php
-public function routeParams(): array
-```
-
-返回所有路由参数。
-
-## setRouteParams()
-
-```php
-public function setRouteParams(array $params): void
-```
-
-设置路由参数（由 Router 内部调用）。

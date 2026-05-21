@@ -21,7 +21,7 @@ docker compose up -d
 git clone https://github.com/taochangle/matrix-app.git my-project
 cd my-project
 composer install
-php -S 0.0.0.0:8000 -t public
+./matrix serve
 ```
 
 访问 `http://localhost:8000/` 看到欢迎页。

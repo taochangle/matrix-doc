@@ -17,10 +17,10 @@ docker compose up -d
 
 ```bash
 composer install
-php -S 0.0.0.0:8000 -t public
+./matrix serve
 ```
 
-访问 `http://localhost:8000/` 看到欢迎页，搞定。
+访问 `http://localhost:8000/` 看到欢迎页。
 
 ## CLI 命令
 
@@ -40,10 +40,11 @@ my-project/
 │   ├── Middlewares/
 │   └── Services/
 ├── public/
-│   └── index.php       # 单一入口
+│   └── index.php         # 单一入口
 ├── routes/
-│   └── web.php         # 路由定义
-├── vendor/             # 依赖（自动安装）
+│   └── web.php           # 路由定义
+├── vendor/               # 依赖（自动安装）
+├── matrix                # CLI 工具
 ├── Dockerfile
 └── docker-compose.yml
 ```
@@ -53,8 +54,8 @@ my-project/
 在 `routes/web.php` 中添加：
 
 ```php
-$router->get('/hello', function (Matrix\Http\Request $request): Matrix\Http\Response {
-    return Matrix\Http\Response::json(['message' => 'Hello Matrix!']);
+$router->get('/hello', function (): Symfony\Component\HttpFoundation\Response {
+    return new Symfony\Component\HttpFoundation\JsonResponse(['message' => 'Hello Matrix!']);
 });
 ```
 
@@ -66,14 +67,15 @@ $router->get('/hello', function (Matrix\Http\Request $request): Matrix\Http\Resp
 // app/Controllers/HelloController.php
 namespace App\Controllers;
 
-use Matrix\Http\Request;
-use Matrix\Http\Response;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 class HelloController
 {
     public function greet(Request $request): Response
     {
-        return Response::json(['hello' => 'world']);
+        return new JsonResponse(['hello' => 'world']);
     }
 }
 ```

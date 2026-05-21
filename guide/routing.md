@@ -1,44 +1,52 @@
 # 路由
 
+路由定义在 `routes/web.php` 中，变量 `$router` 为 `Matrix\Routing\RouteCollector` 实例，底层基于 FastRoute。
+
 ## 注册路由
 
-路由定义在 `routes/web.php` 中，变量 `$router` 为 `Matrix\Router` 实例。
-
 ```php
-// GET 请求
-$router->get('/api/user', [UserController::class, 'index']);
-
-// POST 请求
-$router->post('/api/user', [UserController::class, 'store']);
+use App\Controllers\UserController;
+use Symfony\Component\HttpFoundation\JsonResponse;
 
 // 闭包处理器
-$router->get('/', function (Request $request): Response {
-    return Response::json(['status' => 'ok']);
+$router->get('/', function (): Response {
+    return new Response('<h1>Hello</h1>');
 });
+
+// 控制器处理器
+$router->get('/api/user', [UserController::class, 'index']);
+$router->post('/api/user', [UserController::class, 'store']);
+$router->put('/api/user/{id:\d+}', [UserController::class, 'update']);
+$router->delete('/api/user/{id:\d+}', [UserController::class, 'destroy']);
 ```
 
 ## 动态路由
 
-使用 `{param}` 语法捕获 URL 段：
+使用 FastRoute 语法 `{param:pattern}` 捕获 URL 段：
 
 ```php
-$router->get('/api/user/{id}', [UserController::class, 'show']);
-$router->get('/api/post/{postId}/comment/{commentId}', [CommentController::class, 'show']);
+// 简单占位
+$router->get('/api/user/{id:\d+}', [UserController::class, 'show']);
+
+// 多段参数
+$router->get('/api/post/{postId:\d+}/comment/{commentId:\d+}', [CommentController::class, 'show']);
+
+// 可选参数
+$router->get('/blog[/{page:\d+}]', [BlogController::class, 'list']);
 ```
 
-在控制器中通过 `$request->route()` 获取参数：
+在控制器中通过 `$request->attributes->get()` 获取：
 
 ```php
 public function show(Request $request): Response
 {
-    $id = (int) $request->route('id');
-    $user = $this->userService->findById($id);
+    $id = (int) $request->attributes->get('id');
     // ...
 }
 ```
 
-## 路由匹配规则
+## 匹配规则
 
-- `/api/user/{id}` 匹配 `/api/user/1`、`/api/user/abc` 等，不匹配 `/api/user/1/posts`
-- 静态路由精确匹配优先于动态路由
-- 不匹配时返回 404
+- 不匹配时 → 404
+- 方法不匹配时 → 405
+- FastRoute 按注册顺序匹配，先注册的优先

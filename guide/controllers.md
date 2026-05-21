@@ -2,37 +2,40 @@
 
 ## 定义控制器
 
-控制器放在 `app/Controllers/` 下，推荐通过构造函数注入依赖：
+放在 `app/Controllers/` 下，PHP-DI 自动解析构造函数依赖：
 
 ```php
 namespace App\Controllers;
 
 use App\Services\UserService;
-use Matrix\Http\Request;
-use Matrix\Http\Response;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 class UserController
 {
     public function __construct(
-        protected UserService $userService
+        protected UserService $userService  // ← PHP-DI 自动注入
     ) {}
 
-    public function index(Request $request): Response
+    public function index(): Response
     {
-        $users = $this->userService->getAll();
-        return Response::json(['code' => 0, 'data' => $users]);
+        return new JsonResponse([
+            'code' => 0,
+            'data' => $this->userService->getAll(),
+        ]);
     }
 
-    public function show(Request $request): Response
+    public function show(Request $request): Response  // ← Request 自动注入
     {
-        $id = (int) $request->route('id');
+        $id = (int) $request->attributes->get('id');
         $user = $this->userService->findById($id);
 
         if ($user === null) {
-            return Response::json(['code' => 1, 'message' => 'Not found'], 404);
+            return new JsonResponse(['code' => 1, 'message' => 'Not found'], 404);
         }
 
-        return Response::json(['code' => 0, 'data' => $user]);
+        return new JsonResponse(['code' => 0, 'data' => $user]);
     }
 }
 ```
@@ -43,24 +46,24 @@ class UserController
 use App\Controllers\UserController;
 
 $router->get('/api/user', [UserController::class, 'index']);
-$router->get('/api/user/{id}', [UserController::class, 'show']);
+$router->get('/api/user/{id:\d+}', [UserController::class, 'show']);
 ```
 
-## 依赖自动解析
+## 依赖注入
 
-控制器构造函数的参数由 IoC 容器自动解析：
-
-1. 类型提示为 `Matrix\Http\Request` → 注入当前请求实例
-2. 类型提示为其他类 → 从容器中 `make()` 解析
-3. 内置类型（string/int 等）→ 需要提供默认值
-
-## 方法参数
-
-控制器方法参数同样支持自动解析：
+方法参数支持自动注入：
 
 ```php
-public function store(Request $request, UserService $service): Response
+public function store(Request $request, UserService $service, Logger $logger): Response
 {
-    // $request 自动注入，$service 从容器解析
+    // $request  → Symfony Request 实例
+    // $service  → 从容器解析（与构造函数是同一实例，因为 UserService 无单例声明）
+    // $logger   → 从容器解析
 }
 ```
+
+## 返回值
+
+控制器方法可返回：
+- `Response` / `JsonResponse` / `RedirectResponse` → 直接输出
+- `string` → 自动包装为 200 Response
