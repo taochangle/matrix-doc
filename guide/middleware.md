@@ -1,6 +1,37 @@
 # 中间件
 
-中间件是一个可调用对象，接收 `Request` 和 `$next` 闭包，返回 `Response`。
+## 全局中间件
+
+`Application` 在构造函数中自动注册 `DebugBarMiddleware`（仅 debug 模式）。需要额外全局中间件时：
+
+```php
+$app->addGlobalMiddleware([new App\Middlewares\CorsMiddleware()]);
+```
+
+## 路由中间件
+
+注册到特定路由：
+
+```php
+$router->middleware($jwt)->get('/api/users', [UserController::class, 'index']);
+```
+
+## 内置中间件
+
+### DebugBarMiddleware
+
+自动生效。HTML 响应时注入调试工具栏到 `</body>` 前；JSON 响应时在 Header 中传递 DebugBar ID。
+
+### JwtAuthMiddleware
+
+```php
+use Matrix\Middleware\JwtAuthMiddleware;
+
+$jwt = new JwtAuthMiddleware('your-secret-key');
+$router->middleware($jwt)->get('/api/users', [...]);
+```
+
+从 `Authorization: Bearer <token>` 提取 JWT，验证后挂载 `auth_user` 到 `$request->attributes`。
 
 ## 编写中间件
 
@@ -11,34 +42,14 @@ use Closure;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-class GlobalLogger
+class Cors
 {
     public function __invoke(Request $request, Closure $next): Response
     {
-        $start = microtime(true);
-
-        error_log(sprintf('[Matrix] --> %s %s', $request->getMethod(), $request->getPathInfo()));
-
         /** @var Response $response */
         $response = $next($request);
-
-        $elapsed = round((microtime(true) - $start) * 1000, 2);
-        $response->headers->set('X-Request-Time', sprintf('%sms', $elapsed));
-        $response->headers->set('X-Powered-By', 'Matrix Framework');
-
+        $response->headers->set('Access-Control-Allow-Origin', '*');
         return $response;
     }
 }
 ```
-
-## 生成中间件
-
-```bash
-./matrix make:middleware Cors
-```
-
-这会创建 `app/Middlewares/Cors.php`，包含 `__invoke(Request, Closure): Response` 骨架。
-
-## 使用场景
-
-目前中间件需手动在控制器或路由闭包中调用。后续版本将提供 Pipeline 中间件栈支持。

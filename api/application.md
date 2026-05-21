@@ -1,14 +1,33 @@
 # Application
 
-`Matrix\Application` 是框架的核心粘合类。
+`Matrix\Application` 是框架内核。
 
 ## 构造函数
 
 ```php
-public function __construct()
+public function __construct(array $options = [])
 ```
 
-初始化 PHP-DI Container（自动装配模式开启）。
+**选项：**
+
+| 参数 | 类型 | 说明 |
+|------|------|------|
+| `database` | array | Eloquent 数据库配置 |
+| `debug` | bool | 启用 Ignition + DebugBar，默认 `APP_DEBUG` 环境变量 |
+
+```php
+$app = new Application([
+    'database' => require 'config/database.php',
+    'debug'    => true,
+]);
+```
+
+当 `debug=true` 时自动启用：
+- **Ignition** 异常错误页
+- **DebugBar** 调试工具栏（HTML 注入 + PDO SQL 追踪）
+- **DebugBarMiddleware** 全局中间件
+
+当 `debug=false` 时全部关闭，零额外开销。
 
 ## getContainer()
 
@@ -16,11 +35,20 @@ public function __construct()
 public function getContainer(): DI\Container
 ```
 
-获取 PHP-DI 容器实例，用于手动绑定或解析。
+获取 PHP-DI 容器实例。
+
+## getDebugBar()
 
 ```php
-$container = $app->getContainer();
-$container->set(Logger::class, new FileLogger());
+public function getDebugBar(): ?StandardDebugBar
+```
+
+获取 DebugBar 实例（debug 关闭时返回 null）。手动添加消息：
+
+```php
+$app->getDebugBar()?->getCollector('messages')?->info('hello');
+// 或简写
+$app->getDebugBar()?->offsetSet('messages', ...);
 ```
 
 ## loadRoutes()
@@ -29,11 +57,7 @@ $container->set(Logger::class, new FileLogger());
 public function loadRoutes(string $file): self
 ```
 
-加载路由文件。文件中 `$router` 为 `RouteCollector` 实例。
-
-```php
-$app->loadRoutes(__DIR__ . '/../routes/web.php');
-```
+加载路由文件，文件中 `$router` 和 `$app` 可用。
 
 ## handle()
 
@@ -41,16 +65,4 @@ $app->loadRoutes(__DIR__ . '/../routes/web.php');
 public function handle(Request $request): Response
 ```
 
-处理请求的核心方法。
-
-1. 用 FastRoute `simpleDispatcher` 构建分发器
-2. 匹配路由，提取参数写入 `$request->attributes`
-3. 将 Request 注入 PHP-DI 容器
-4. 对闭包：`$container->call($handler)`
-5. 对控制器：`$container->get($class)` + `$container->call([$controller, $method])`
-6. 返回值自动包装为 Response
-
-返回值：
-- `Dispatcher::FOUND` → 控制器/闭包返回的 Response
-- `Dispatcher::NOT_FOUND` → 404
-- `Dispatcher::METHOD_NOT_ALLOWED` → 405
+处理请求：路由匹配 → 中间件 → 控制器 → Response。

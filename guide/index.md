@@ -20,46 +20,27 @@ composer install
 ./matrix serve
 ```
 
-访问 `http://localhost:8000/` 看到欢迎页。
+访问 `http://localhost:8000/`。
 
 ## CLI 命令
 
 ```bash
 ./matrix serve                    # 启动开发服务器
+./matrix migrate                  # 运行数据库迁移
 ./matrix make:controller Hello    # 生成控制器
 ./matrix make:middleware Auth     # 生成中间件
 ./matrix help                     # 列出所有命令
 ```
 
-## 项目目录
+## 调试工具
 
-```
-my-project/
-├── app/
-│   ├── Controllers/
-│   ├── Middlewares/
-│   └── Services/
-├── public/
-│   └── index.php         # 单一入口
-├── routes/
-│   └── web.php           # 路由定义
-├── vendor/               # 依赖（自动安装）
-├── matrix                # CLI 工具
-├── Dockerfile
-└── docker-compose.yml
-```
+**DebugBar** — 访问任意 HTML 页面，底部直接出现调试工具条：
+- 消息日志、请求时间线、SQL 查询、内存占用
+- 无需安装任何浏览器插件
 
-## 你的第一个路由
+**Ignition** — 异常自动呈现调用栈 + 代码片段
 
-在 `routes/web.php` 中添加：
-
-```php
-$router->get('/hello', function (): Symfony\Component\HttpFoundation\Response {
-    return new Symfony\Component\HttpFoundation\JsonResponse(['message' => 'Hello Matrix!']);
-});
-```
-
-访问 `http://localhost:8000/hello` 即可看到 JSON 响应。
+**dd() / dump()** — Symfony VarDumper 全项目可用
 
 ## 第一个控制器
 
@@ -68,12 +49,11 @@ $router->get('/hello', function (): Symfony\Component\HttpFoundation\Response {
 namespace App\Controllers;
 
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 class HelloController
 {
-    public function greet(Request $request): Response
+    public function greet(): Response
     {
         return new JsonResponse(['hello' => 'world']);
     }

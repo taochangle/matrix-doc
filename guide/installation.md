@@ -15,6 +15,8 @@ cd my-project
 docker compose up -d
 ```
 
+含 MySQL 8.0，自动启动。
+
 ### 手动
 
 ```bash
@@ -24,12 +26,21 @@ composer install
 ./matrix serve
 ```
 
-访问 `http://localhost:8000/` 看到欢迎页。
+访问 `http://localhost:8000/`。
+
+## 数据库迁移
+
+```bash
+# 创建迁移文件
+vendor/bin/phinx create CreateUsersTable -c config/phinx.php
+
+# 执行迁移
+./matrix migrate
+```
 
 ## 验证
 
 ```bash
 curl http://localhost:8000/
 curl http://localhost:8000/api/user
-curl http://localhost:8000/api/user/2
 ```
