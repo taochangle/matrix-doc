@@ -32,9 +32,9 @@ composer install
 
 ```bash
 # 创建迁移文件
-vendor/bin/phinx create CreateUsersTable -c config/phinx.php
+./matrix make:migration CreateUsersTable
 
-# 执行迁移
+# 编写 schema 后执行
 ./matrix migrate
 ```
 

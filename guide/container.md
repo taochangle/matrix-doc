@@ -1,42 +1,29 @@
-# 依赖注入
+# IoC 容器
 
-Matrix 使用 [PHP-DI](https://php-di.org/) 作为依赖注入容器。
+Matrix 内置依赖注入容器，通过反射自动解析。
 
-## 自动装配
-
-无需配置，PHP-DI 通过反射自动解析构造函数和方法参数：
+## 自动注入
 
 ```php
 class UserController
 {
-    public function __construct(
-        protected UserService $service,   // 自动 new UserService()
-    ) {}
+    public function __construct(protected UserService $service) {}
 
-    public function index(Request $request, StandardDebugBar $debugBar): Response
+    public function index(Request $request, Logger $logger): Response
     {
-        // $request   → Symfony Request（从容器获取）
-        // $debugBar  → StandardDebugBar（从容器获取）
+        $logger->info('请求');
     }
 }
 ```
 
-## 获取容器
+## 绑定实例
 
 ```php
-$container = $app->getContainer();
-
-// 获取实例
-$service = $container->get(UserService::class);
-
-// 接口绑定
-$container->set(LoggerInterface::class, new FileLogger());
+$app->getContainer()->set('key', $value);
 ```
 
-## DebugBar 访问
+## 调试面板访问
 
 ```php
-$app->getDebugBar()?->getCollector('messages')?->info('手动消息');
+$app->getDebugBar()?->getCollector('messages')?->info('消息');
 ```
-
-PHP-DI 中已自动绑定 `StandardDebugBar::class`。

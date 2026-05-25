@@ -27,40 +27,38 @@ composer install
 ```bash
 ./matrix serve                    # 启动开发服务器
 ./matrix migrate                  # 运行数据库迁移
-./matrix make:controller Hello    # 生成控制器
-./matrix make:middleware Auth     # 生成中间件
-./matrix help                     # 列出所有命令
+./matrix make:migration <Name>    # 创建迁移文件
+./matrix make:controller <Name>   # 生成控制器
+./matrix make:middleware <Name>   # 生成中间件
 ```
 
 ## 调试工具
 
-**DebugBar** — 访问任意 HTML 页面，底部直接出现调试工具条：
+**调试面板** — 访问任意 HTML 页面，底部直接出现调试工具条：
 - 消息日志、请求时间线、SQL 查询、内存占用
 - 无需安装任何浏览器插件
 
-**Ignition** — 异常自动呈现调用栈 + 代码片段
+**异常页面** — 异常自动呈现调用栈 + 代码片段
 
-**dd() / dump()** — Symfony VarDumper 全项目可用
+**dd() / dump()** — 格式化变量输出，全项目可用
 
-## 第一个控制器
+## Twig 模板
 
 ```php
-// app/Controllers/HelloController.php
-namespace App\Controllers;
+use Matrix\View\Twig;
 
-use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Response;
+$twig = $app->getContainer()->get(Twig::class);
+return $twig->render('home.html.twig', ['title' => 'Hello']);
 
-class HelloController
-{
-    public function greet(): Response
-    {
-        return new JsonResponse(['hello' => 'world']);
-    }
-}
+// 在控制器中注入
+public function index(Twig $twig): Response { ... }
 ```
 
+## 数据库
+
 ```php
-// routes/web.php
-$router->get('/hello', [App\Controllers\HelloController::class, 'greet']);
+use App\Models\User;
+
+$users = User::all();
+$user  = User::find(1);
 ```

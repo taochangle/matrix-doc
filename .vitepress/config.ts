@@ -30,6 +30,8 @@ export default defineConfig({
         { text: '概览', link: '/api/' },
         { text: 'Application', link: '/api/application' },
         { text: 'RouteCollector', link: '/api/router' },
+        { text: 'Twig', link: '/api/twig' },
+        { text: 'Logger', link: '/api/logger' },
         { text: 'Console', link: '/api/console' },
         { text: 'Request', link: '/api/request' },
         { text: 'Response', link: '/api/response' },

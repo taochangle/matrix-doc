@@ -1,69 +1,46 @@
 # 控制器
 
-## 定义控制器
+## 创建
 
-放在 `app/Controllers/` 下，PHP-DI 自动解析构造函数依赖：
-
-```php
-namespace App\Controllers;
-
-use App\Services\UserService;
-use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
-
-class UserController
-{
-    public function __construct(
-        protected UserService $userService  // ← PHP-DI 自动注入
-    ) {}
-
-    public function index(): Response
-    {
-        return new JsonResponse([
-            'code' => 0,
-            'data' => $this->userService->getAll(),
-        ]);
-    }
-
-    public function show(Request $request): Response  // ← Request 自动注入
-    {
-        $id = (int) $request->attributes->get('id');
-        $user = $this->userService->findById($id);
-
-        if ($user === null) {
-            return new JsonResponse(['code' => 1, 'message' => 'Not found'], 404);
-        }
-
-        return new JsonResponse(['code' => 0, 'data' => $user]);
-    }
-}
-```
-
-## 注册到路由
-
-```php
-use App\Controllers\UserController;
-
-$router->get('/api/user', [UserController::class, 'index']);
-$router->get('/api/user/{id:\d+}', [UserController::class, 'show']);
+```bash
+./matrix make:controller Hello
+# → app/Controllers/HelloController.php
 ```
 
 ## 依赖注入
 
-方法参数支持自动注入：
+容器自动解析构造和方法参数，无需手动绑定：
 
 ```php
-public function store(Request $request, UserService $service, Logger $logger): Response
+namespace App\Controllers;
+
+use App\Models\User;
+use Matrix\View\Twig;
+
+class IndexController
 {
-    // $request  → Symfony Request 实例
-    // $service  → 从容器解析（与构造函数是同一实例，因为 UserService 无单例声明）
-    // $logger   → 从容器解析
+    public function index(Twig $twig): \Matrix\Http\Response
+    {
+        $users = User::all();
+
+        return $twig->render('home.html.twig', ['users' => $users]);
+    }
 }
 ```
 
-## 返回值
+## 注册路由
 
-控制器方法可返回：
-- `Response` / `JsonResponse` / `RedirectResponse` → 直接输出
-- `string` → 自动包装为 200 Response
+```php
+$router->get('/', [IndexController::class, 'index']);
+```
+
+## 可注入对象
+
+| 类 | 说明 |
+|---|------|
+| `Request` | HTTP 请求 |
+| `StandardDebugBar` | 调试面板实例（debug 模式） |
+| `Twig` | Twig 模板引擎 |
+| `Logger` | 日志实例 |
+
+所有 `App\*` 业务类也可自动注入。

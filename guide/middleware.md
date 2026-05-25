@@ -2,7 +2,7 @@
 
 ## 全局中间件
 
-`Application` 在构造函数中自动注册 `DebugBarMiddleware`（仅 debug 模式）。需要额外全局中间件时：
+`Application` 在 debug 模式下自动注册调试中间件。需要额外全局中间件时：
 
 ```php
 $app->addGlobalMiddleware([new App\Middlewares\CorsMiddleware()]);
@@ -18,9 +18,9 @@ $router->middleware($jwt)->get('/api/users', [UserController::class, 'index']);
 
 ## 内置中间件
 
-### DebugBarMiddleware
+### 调试中间件（DebugBarMiddleware）
 
-自动生效。HTML 响应时注入调试工具栏到 `</body>` 前；JSON 响应时在 Header 中传递 DebugBar ID。
+自动生效。HTML 响应时注入调试工具栏到 `</body>` 前；JSON 响应时在 Header 中传递调试 ID。
 
 ### JwtAuthMiddleware
 
@@ -39,14 +39,13 @@ $router->middleware($jwt)->get('/api/users', [...]);
 namespace App\Middlewares;
 
 use Closure;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
+use Matrix\Http\Request;
+use Matrix\Http\Response;
 
 class Cors
 {
     public function __invoke(Request $request, Closure $next): Response
     {
-        /** @var Response $response */
         $response = $next($request);
         $response->headers->set('Access-Control-Allow-Origin', '*');
         return $response;

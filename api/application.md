@@ -2,67 +2,49 @@
 
 `Matrix\Application` 是框架内核。
 
-## 构造函数
+## 常量
 
 ```php
-public function __construct(array $options = [])
+Application::NAME;    // "Matrix Framework"
+Application::VERSION; // "1.0.0"
 ```
 
-**选项：**
-
-| 参数 | 类型 | 说明 |
-|------|------|------|
-| `database` | array | Eloquent 数据库配置 |
-| `debug` | bool | 启用 Ignition + DebugBar，默认 `APP_DEBUG` 环境变量 |
+## 构造选项
 
 ```php
 $app = new Application([
-    'database' => require 'config/database.php',
-    'debug'    => true,
+    'base_path'  => '/path/to/app',      // 应用根路径
+    'database'   => [                     // 数据库配置
+        'driver'   => 'mysql',
+        'host'     => '127.0.0.1',
+        'database' => 'matrix',
+        'username' => 'root',
+        'password' => '',
+    ],
+    'debug'      => true,                 // 调试面板 + 异常页面
+    'log_path'   => 'storage/logs/matrix.log',
+    'views_path' => 'views/',             // Twig 模板目录
 ]);
 ```
 
-当 `debug=true` 时自动启用：
-- **Ignition** 异常错误页
-- **DebugBar** 调试工具栏（HTML 注入 + PDO SQL 追踪）
-- **DebugBarMiddleware** 全局中间件
+## handle()
 
-当 `debug=false` 时全部关闭，零额外开销。
-
-## getContainer()
+处理 HTTP 请求，自动注册调试面板资源路由，包裹全局中间件洋葱。
 
 ```php
-public function getContainer(): DI\Container
-```
-
-获取 PHP-DI 容器实例。
-
-## getDebugBar()
-
-```php
-public function getDebugBar(): ?StandardDebugBar
-```
-
-获取 DebugBar 实例（debug 关闭时返回 null）。手动添加消息：
-
-```php
-$app->getDebugBar()?->getCollector('messages')?->info('hello');
-// 或简写
-$app->getDebugBar()?->offsetSet('messages', ...);
+$response = $app->handle($request);
 ```
 
 ## loadRoutes()
 
 ```php
-public function loadRoutes(string $file): self
+$app->loadRoutes(__DIR__ . '/../routes/web.php');
 ```
 
-加载路由文件，文件中 `$router` 和 `$app` 可用。
+## getContainer()
 
-## handle()
+返回注入容器实例。
 
-```php
-public function handle(Request $request): Response
-```
+## getDebugBar() / getLogger()
 
-处理请求：路由匹配 → 中间件 → 控制器 → Response。
+获取调试面板 / 日志实例（debug 关闭时返回 null）。

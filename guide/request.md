@@ -1,26 +1,32 @@
 # 请求
 
-使用 Symfony `HttpFoundation\Request`。
-
-## 常用方法
+## 获取信息
 
 ```php
-$method  = $request->getMethod();              // GET / POST
-$path    = $request->getPathInfo();            // /api/user
-$query   = $request->query->get('page');       // ?page=1
-$post    = $request->request->get('name');     // POST body
-$body    = $request->getContent();             // raw body
-$id      = $request->attributes->get('id');    // 路由参数
-$token   = $request->headers->get('Authorization'); // 请求头
-$auth    = $request->attributes->get('auth_user');  // JWT 中间件注入
+$request->getMethod();       // GET / POST
+$request->getPathInfo();     // /api/user/2
+$request->get('q');           // Query 参数
+$request->post('name');       // POST 参数
 ```
 
-## 创建
-
-在 `index.php` 中：
+## JSON Body
 
 ```php
-$request = Request::createFromGlobals();
+$request->getBody();          // 原始请求体
+$request->json();             // 解析 JSON
+$request->json('email');      // 按 key 取值
 ```
 
-参考 [Symfony HttpFoundation 文档](https://symfony.com/doc/current/components/http_foundation.html)。
+## 路由参数
+
+```php
+$id = $request->attributes->get('id');
+```
+
+## JWT 用户
+
+通过 `JwtAuthMiddleware` 保护的路由：
+
+```php
+$authUser = $request->attributes->get('auth_user');
+```

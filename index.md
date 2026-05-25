@@ -1,10 +1,9 @@
 ---
 layout: home
-
 hero:
-  name: Matrix
-  text: PHP 微框架
-  tagline: 组件组装 · 开箱即用
+  name: Matrix Framework
+  text: 现代化的 PHP 微框架
+  tagline: 基于成熟组件组装的微框架，开箱即用
   actions:
     - theme: brand
       text: 快速开始
@@ -14,16 +13,22 @@ hero:
       link: /api/
 
 features:
-  - title: PHP-DI 自动注入
-    details: 基于 php-di/php-di，构造函数和方法参数全自动解析
-  - title: Eloquent ORM + Phinx
-    details: Laravel ORM 开箱即用，内置 Phinx 数据库迁移
-  - title: DebugBar 性能追踪
-    details: HTML 页面底部直接渲染调试工具条，SQL/时间线/消息一览无余。零浏览器插件
-  - title: Ignition 错误页
-    details: Spatie Ignition 接管异常，调用栈 + 代码片段 + 解决方案建议
-  - title: JWT 鉴权
-    details: firebase/php-jwt 中间件，Bearer Token 自动验证
-  - title: CLI 工具
-    details: ./matrix serve / migrate / make:controller / make:middleware
+  - icon: 🧩
+    title: 组件化核心
+    details: 依赖注入、路由、ORM 数据库、请求/响应 一站式集成
+  - icon: 🚀
+    title: 零配置调试
+    details: 浏览器内嵌调试面板、异常页面、dd() 输出全开
+  - icon: 🎨
+    title: Twig 模板
+    details: Twig 3.x 引擎，views/ 目录一行配置开箱即用
+  - icon: 🔐
+    title: JWT 鉴权
+    details: 中间件保护路由，Bearer Token 验证
+  - icon: 📋
+    title: 日志系统
+    details: 文件写入 + 调试面板联动，四级日志
+  - icon: ⚡
+    title: CLI 工具
+    details: ./matrix serve / migrate / make:migration / make:controller / make:middleware
 ---
